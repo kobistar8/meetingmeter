@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Meeting Doom-O-Meter</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Quicksand:wght@500;600;700&display=swap');
+
+:root {
+  --cream: #FFF8E7;
+  --coral: #FF6B5E;
+  --purple: #5B3A8E;
+  --yellow: #FFD23F;
+  --ink: #2B2B2B;
+  --mint: #4ECDC4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(255,210,63,0.35) 0, transparent 32%),
+    radial-gradient(circle at 92% 85%, rgba(78,205,196,0.25) 0, transparent 35%),
+    radial-gradient(circle at 90% 10%, rgba(255,107,94,0.2) 0, transparent 30%);
+  font-family: 'Quicksand', sans-serif;
+  color: var(--ink);
+  padding: 32px 16px 80px;
+  min-height: 100vh;
+}
+
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+h1 {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  margin: 0 0 6px;
+  color: var(--purple);
+  letter-spacing: -0.5px;
+  transform: rotate(-1.5deg);
+}
+
+h1 span {
+  color: var(--coral);
+  display: inline-block;
+  transform: rotate(3deg);
+}
+
+.subtitle {
+  font-weight: 600;
+  font-size: 1.02rem;
+  color: var(--ink);
+  opacity: 0.75;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.scoreboard {
+  background: white;
+  border: 4px solid var(--ink);
+  border-radius: 28px;
+  padding: 26px 20px 22px;
+  text-align: center;
+  margin-bottom: 30px;
+  box-shadow: 8px 8px 0 var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+
+.score-label {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-size: 0.78rem;
+  color: var(--purple);
+  margin-bottom: 4px;
+}
+
+.score-num {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: clamp(3.5rem, 16vw, 5.5rem);
+  line-height: 1;
+  transition: color 0.35s ease, transform 0.25s ease;
+  display: inline-block;
+}
+
+.score-max {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  opacity: 0.4;
+}
+
+.verdict {
+  font-weight: 700;
+  font-size: 1.15rem;
+  margin-top: 6px;
+  min-height: 28px;
+  transition: color 0.3s ease;
+}
+
+.verdict-emoji {
+  font-size: 2.4rem;
+  display: block;
+  margin-top: 2px;
+  transition: transform 0.25s ease;
+}
+
+.params {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.param {
+  background: white;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  padding: 14px 18px 16px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.param-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 10px;
+}
+
+.param-label {
+  font-weight: 700;
+  font-size: 0.98rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.param-emoji { font-size: 1.3rem; }
+
+.param-val {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--coral);
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  min-width: 34px;
+  text-align: center;
+  padding: 1px 6px;
+  flex-shrink: 0;
+}
+
+input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--mint), var(--yellow), var(--coral));
+  outline: none;
+  border: 2px solid var(--ink);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--purple);
+  border: 3px solid var(--ink);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--purple);
+  border: 3px solid var(--ink);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.scale-hint {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.5;
+  margin-top: 4px;
+  padding: 0 2px;
+}
+
+.reset-btn {
+  display: block;
+  margin: 30px auto 0;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  background: var(--purple);
+  color: white;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 10px 26px;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.reset-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.reset-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+@keyframes wobble {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-4deg) scale(1.05); }
+  75% { transform: rotate(4deg) scale(1.05); }
+}
+
+.wobble { animation: wobble 0.4s ease; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>The Meeting <span>Doom-O-Meter</span></h1>
+    <p class="subtitle">Rate the chaos. We'll tell you how much of your soul that meeting actually cost.</p>
+  </header>
+
+  <div class="scoreboard">
+    <div class="score-label">Doom Score</div>
+    <div><span class="score-num" id="scoreNum">100</span><span class="score-max">/100</span></div>
+    <div class="verdict" id="verdictText">Slide away to find out</div>
+    <span class="verdict-emoji" id="verdictEmoji">🫥</span>
+  </div>
+
+  <div class="params" id="params"></div>
+
+  <button class="reset-btn" id="resetBtn">Reset the damage</button>
+</div>
+
+<script>
+const params = [
+  { emoji: "🔋", label: "Energy level", invert: true, lowHint: "dead silent", highHint: "electric" },
+  { emoji: "👂", label: "% people listening", invert: true, lowHint: "0%", highHint: "100%" },
+  { emoji: "🗣️", label: "% time EPMs talk", lowHint: "0%", highHint: "100%" },
+  { emoji: "🎨", label: "Discussion on colors", lowHint: "not at all", highHint: "way too much" },
+  { emoji: "🌪️", label: "Gari" },
+  { emoji: "🏖️", label: "Non-relevant personal chat" },
+  { emoji: "😒", label: "Alex not having fun", invert: true },
+  { emoji: "😒", label: "Tzeela not having fun", invert: true },
+  { emoji: "🥵", label: "Oren is slammed", invert: true }
+];
+
+const container = document.getElementById('params');
+const values = params.map(p => p.invert ? 10 : 0);
+
+params.forEach((p, i) => {
+  const div = document.createElement('div');
+  div.className = 'param';
+  div.innerHTML = `
+    <div class="param-top">
+      <div class="param-label"><span class="param-emoji">${p.emoji}</span>${p.label}</div>
+      <div class="param-val" id="val-${i}">${p.invert ? 10 : 0}</div>
+    </div>
+    <input type="range" min="0" max="10" value="${p.invert ? 10 : 0}" id="slider-${i}">
+    <div class="scale-hint"><span>${p.lowHint || "not at all"}</span><span>${p.highHint || "painfully so"}</span></div>
+  `;
+  container.appendChild(div);
+});
+
+const scoreNum = document.getElementById('scoreNum');
+const verdictText = document.getElementById('verdictText');
+const verdictEmoji = document.getElementById('verdictEmoji');
+
+const verdicts = [
+  { max: 10, text: "Certified soul-crushing event. RIP.", emoji: "💀", color: "#C2382F" },
+  { max: 25, text: "Send help. Send snacks.", emoji: "😩", color: "#FF6B5E" },
+  { max: 40, text: "You checked your phone, didn't you.", emoji: "🙃", color: "#FF8A5C" },
+  { max: 55, text: "Solid mid-tier suffering.", emoji: "😑", color: "#FFA34F" },
+  { max: 70, text: "Eh. Could've ended 10 min sooner.", emoji: "😐", color: "#FFD23F" },
+  { max: 85, text: "Mildly survivable. Coffee helped.", emoji: "🙂", color: "#6FB98F" },
+  { max: 100, text: "Honestly? A productive miracle.", emoji: "✨", color: "#4ECDC4" }
+];
+
+function getVerdict(score) {
+  return verdicts.find(v => score <= v.max);
+}
+
+function update() {
+  const total = values.reduce((sum, v, i) => sum + (params[i].invert ? (10 - v) : v), 0);
+  const max = params.length * 10;
+  const score = 100 - Math.round((total / max) * 100);
+
+  scoreNum.textContent = score;
+  const v = getVerdict(score);
+  verdictText.textContent = v.text;
+  verdictText.style.color = v.color;
+  scoreNum.style.color = v.color;
+  verdictEmoji.textContent = v.emoji;
+
+  scoreNum.classList.remove('wobble');
+  void scoreNum.offsetWidth;
+  scoreNum.classList.add('wobble');
+}
+
+params.forEach((p, i) => {
+  const slider = document.getElementById(`slider-${i}`);
+  const valDisplay = document.getElementById(`val-${i}`);
+  slider.addEventListener('input', () => {
+    values[i] = parseInt(slider.value);
+    valDisplay.textContent = slider.value;
+    update();
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  params.forEach((p, i) => {
+    const def = p.invert ? 10 : 0;
+    values[i] = def;
+    document.getElementById(`slider-${i}`).value = def;
+    document.getElementById(`val-${i}`).textContent = def;
+  });
+  update();
+});
+
+update();
+</script>
+</body>
+</html>
